@@ -12,6 +12,7 @@
 Byte Collector es un videojuego arcade 2D desarrollado en Unity. El jugador controla un avatar en una arena visible y debe recolectar bits dentro del campo de juego mientras evita colisiones con elementos peligrosos identificados con los tags `Hazard` y `Glitch`.
 
 El proyecto incluye la lógica principal de gameplay, el sistema de HUD, la navegación entre escenas y la estructura documental del proyecto.
+La escena de gameplay también incluye música de fondo y efectos de sonido para las acciones principales.
 
 ---
 
@@ -25,6 +26,7 @@ La implementación actual responde a una estructura simple pero funcional:
 - El sistema de daño aplica invulnerabilidad temporal y dispara la pantalla de Game Over cuando el jugador queda sin vidas.
 - Los enemigos `Glitch (Leak)` persiguen al jugador y, en el Sector 2, aparecen baldosas corruptas (`CorruptedTile`); `GlitchSpawner` regula su frecuencia según el sector activo.
 - Al activarse el Memory Flush, `GameLoopManager` emite el evento estático `MemoryFlushed` y todos los glitches en pantalla se destruyen.
+- El audio de `03_Gameplay` combina música de fondo en loop con efectos para recolectar bits, activar el Memory Flush y recibir daño.
 
 ---
 
@@ -51,6 +53,8 @@ El diagrama de clases del proyecto se centra en este conjunto de entidades:
 - `GlitchEnemy`
 - `GlitchSpawner`
 - `CorruptedTile`
+- `AudioManager`
+- `AudioEventSO`
 
 
 ---
@@ -76,6 +80,13 @@ El diagrama de clases del proyecto se centra en este conjunto de entidades:
 - `GameplayNavigation`: navegación desde la escena de juego.
 - `SplashScreenLoader`: carga inicial con transición de pantalla.
 - `SettingsManager`: configuración del menú.
+
+### Audio
+
+- `AudioManager`: reproduce la música de fondo en loop y centraliza los efectos mediante fuentes separadas para música y SFX. Está configurado en la escena `03_Gameplay`.
+- `AudioEventSO`: canal ScriptableObject que desacopla a quienes solicitan un efecto del reproductor de audio; `AudioManager` escucha sus solicitudes y reproduce el clip recibido.
+- `GameLoopManager` solicita los SFX de recolección de bits y Memory Flush; `PlayerHealth` solicita el SFX de daño.
+- Clips incluidos: `BGM_ByteCollectorLoop`, `SFX_BitCollected`, `SFX_MemoryFlush` y `SFX_PlayerDamage`.
 
 ---
 
