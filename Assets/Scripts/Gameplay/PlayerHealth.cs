@@ -3,6 +3,7 @@ using UnityEngine;
 using ByteCollector.UI;
 using ByteCollector.Commands;
 using ByteCollector.Events;
+using ByteCollector.Audio;
 
 namespace ByteCollector.Gameplay
 {
@@ -16,6 +17,10 @@ namespace ByteCollector.Gameplay
         [Header("Invulnerabilidad")]
         [SerializeField] private float invulnerabilityDuration = 1.0f;
         [SerializeField] private float blinkInterval = 0.1f;
+
+        [Header("Audio (Observer)")]
+        [SerializeField] private AudioEventSO sfxChannel;
+        [SerializeField] private AudioClip damageClip;
 
         [Header("Eventos de UI (Observer)")]
         [SerializeField] private PopupEventSO popupChannel;
@@ -81,6 +86,11 @@ namespace ByteCollector.Gameplay
         public void TakeDamage(int damage)
         {
             if (isDead || isInvulnerable) return;
+
+            if (sfxChannel != null && damageClip != null)
+            {
+                sfxChannel.Raise(damageClip);
+            }
 
             currentLives = Mathf.Max(0, currentLives - damage);
 
