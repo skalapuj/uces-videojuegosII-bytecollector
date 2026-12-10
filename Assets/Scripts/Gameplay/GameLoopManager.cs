@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using ByteCollector.UI;
+using ByteCollector.Audio;
 
 namespace ByteCollector.Gameplay
 {
@@ -19,6 +20,11 @@ namespace ByteCollector.Gameplay
 
         [Header("Glitches")]
         [SerializeField] private GlitchSpawner glitchSpawner;
+
+        [Header("Audio (Observer)")]
+        [SerializeField] private AudioEventSO sfxChannel;
+        [SerializeField] private AudioClip bitCollectedClip;
+        [SerializeField] private AudioClip memoryFlushClip;
 
         [Header("UI de Notificación de Sector")]
         [SerializeField] private TextMeshProUGUI txtSectorNotification;
@@ -49,6 +55,7 @@ namespace ByteCollector.Gameplay
                 mainCamera = Camera.main;
             }
         }
+
         private void OnDestroy()
         {
             if (Instance == this)
@@ -56,6 +63,7 @@ namespace ByteCollector.Gameplay
                 Instance = null;
             }
         }
+
         private void Start()
         {
             currentSector = 1;
@@ -88,6 +96,12 @@ namespace ByteCollector.Gameplay
             currentBits++;
             totalScore += 100;
 
+            // Emitir SFX de recolección de bit de forma desacoplada
+            if (sfxChannel != null && bitCollectedClip != null)
+            {
+                sfxChannel.Raise(bitCollectedClip);
+            }
+
             int targetForSector = (currentSector == 1) ? sector1Target : sector2Target;
 
             if (hudController != null)
@@ -107,6 +121,12 @@ namespace ByteCollector.Gameplay
             currentSector = 2;
             totalScore += 1000; // Bonificación Memory Flush
             MemoryFlushed?.Invoke();
+
+            // Emitir SFX distintivo de Memory Flush
+            if (sfxChannel != null && memoryFlushClip != null)
+            {
+                sfxChannel.Raise(memoryFlushClip);
+            }
 
             if (hudController != null)
             {
