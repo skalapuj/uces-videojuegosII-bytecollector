@@ -46,6 +46,8 @@ state 03_Gameplay {
     03_Gameplay : • Avatar Provisional ("Byte")
     03_Gameplay : • HUD con botón Pausa / Menú
     03_Gameplay : • GameplayNavigation.cs
+    03_Gameplay : • AudioManager: música de fondo en loop y reproducción de SFX
+    03_Gameplay : • SFX: recolección de bit, Memory Flush y daño (AudioEventSO)
 
     state Jugando {
         Jugando : • Partida en curso (Time.timeScale = 1)

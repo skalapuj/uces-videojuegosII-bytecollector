@@ -183,6 +183,27 @@ package "ByteCollector.Events" {
     }
 }
 
+package "ByteCollector.Audio" {
+    class AudioManager {
+        - sfxChannel: AudioEventSO
+        - musicSource: AudioSource
+        - sfxSource: AudioSource
+        - backgroundMusic: AudioClip
+        - musicVolume: float
+        - Awake(): void
+        - OnEnable(): void
+        - OnDisable(): void
+        - Start(): void
+        + PlaySFX(clip: AudioClip, volumeScale: float): void
+        + SetMusicVolume(volume: float): void
+    }
+
+    class AudioEventSO <<ScriptableObject>> {
+        + OnAudioRequested: event Action<AudioClip, float>
+        + Raise(clip: AudioClip, volumeScale: float): void
+    }
+}
+
 package "ByteCollector.Commands" {
     interface ICommand {
         + Execute(): void
@@ -242,4 +263,11 @@ ReturnToMenuCommand ..|> ICommand
 PopupManager --> GenericPopupView : Configure(data) y activa el pop-up
 GenericPopupView ..> PopupManager : evento OnPopupClosed
 GenericPopupView --> ICommand : Execute() al pulsar un botón
+
+' Audio desacoplado mediante Observer; AudioManager está en la escena 03_Gameplay
+GameLoopManager ..> AudioEventSO : solicita SFX de bit y Memory Flush
+PlayerHealth ..> AudioEventSO : solicita SFX de daño
+AudioManager ..> AudioEventSO : se suscribe a OnAudioRequested
+AudioManager --> AudioSource : reproduce música y efectos
+AudioManager --> AudioClip : música de fondo en loop
 @enduml
